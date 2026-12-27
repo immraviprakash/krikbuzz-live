@@ -115,7 +115,7 @@ Evidence comes from separate checks. See [measurements](#verification) and the [
 | G2 | Three innings highlights | Implemented with limitations | 17 audited Gemini selections matched frozen candidates. Model selection depends on budget. |
 | Bonus 1 | Wicket push | Configuration dependent | Subscription and alert worker implemented. Production push is off. Live device delivery unverified. |
 | Bonus 2 | Offline PWA scorecard | Implemented and verified | Public offline reload and reconnect tested after an online visit. Offline scores are stale by design. |
-| Bonus 3 | Voice questions | Implemented and manually verified in production. | RVoice input successfully converted spoken questions into text and returned match-grounded answers. Browser support and microphone permissions are required. |
+| Bonus 3 | Voice questions | Implemented and manually verified in production. | Voice input successfully converted spoken questions into text and returned match-grounded answers. Browser support and microphone permissions are required. |
 
 ## How a delivery reaches the screen
 
