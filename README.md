@@ -205,6 +205,3 @@ The audit replays recorded outcomes against the score projection. Use it away fr
 - The deployment and configuration restart produced maintenance gaps of 11.527 s and 4.586 s. A single host remains a point of failure. Keep encrypted backups off-host and rehearse restoration.
 - Network delays vary. The 50-viewer results predate continuous Granite generation. The smaller post-activation check cannot establish performance at the earlier load.
 - Model wording is deliberately constrained. Timeouts and quota limits can leave factual commentary in place. Voice support varies by browser and push depends on configuration.
-
-**Development disclosure.** Codex assisted with implementation, debugging, tests and documentation. Model-generated runtime content has separate grounding and quota controls described above.
-
