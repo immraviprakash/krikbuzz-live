@@ -1,0 +1,32 @@
+# Opt-in override for compose.production.yaml. No public port, DB access or cloud credentials.
+services:
+  app:
+    networks: [edge, data, inference]
+    environment:
+      AI_COMMENTARY_PROVIDER: local
+      AI_COMMENTARY_MODE: all
+      LOCAL_COMMENTARY_HOST: compose
+  commentator:
+    image: krikbuzz-commentary:b13721
+    pull_policy: never
+    networks: [inference]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.65
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 64
+    restart: "on-failure:3"
+    logging:
+      driver: local
+      options: {max-size: "1m", max-file: "2"}
+    volumes:
+      - type: bind
+        source: ${COMMENTARY_GGUF:?Set absolute path to verified Qwen GGUF}
+        target: /model.gguf
+        read_only: true
+        bind: {create_host_path: false}
+networks:
+  inference:
+    internal: true

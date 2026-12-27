@@ -1,0 +1,336 @@
+@font-face {
+  font-family: "Barlow Toss";
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url(/fonts/BarlowCondensed-BoldItalic.ttf) format("truetype");
+}
+.scoreboard { position: relative }
+.scoreboard:has(.toss) { overflow:clip }
+.toss {
+  --blue: #167dff;
+  --hot: #fb650a;
+  --accent: #52bfff;
+  --fill: var(--blue);
+  --land: 1080deg;
+  --shift: -22.8cqw;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.toss[data-winner=bulls] {
+  --accent: #ff8a36;
+  --fill: var(--hot);
+  --land: 900deg;
+  --shift: -24cqw;
+}
+.poster {
+  --coin:min(9.1cqw,73cqh);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  border-radius: inherit;
+  font: italic 700 min(4.25cqw,31cqh)/1 "Barlow Toss",sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.014em;
+  background: #090b10;
+  animation-name: poster-turn;
+}
+.wing, .wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.wing {
+  --side: #0754e0;
+  width: 46%;
+  background: linear-gradient(90deg,var(--side), transparent 88%);
+}
+.wing.east { left: auto; transform: scaleX(-1); --side: #d84800 }
+.wing::before, .wing::after, .wash::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  mask-image: linear-gradient(90deg,#000 18%,transparent 67%);
+}
+.wing::before {
+  background: repeating-linear-gradient(128deg, #05091591 0 1cqw, transparent 1cqw 2.3cqw, #0004 2.3cqw 2.65cqw, transparent 2.65cqw 3.1cqw);
+  animation-name: poster-drift;
+}
+.wing::after {
+  background: radial-gradient(#e7faff66 1px,transparent 1.2px) 0 0/6px 6px;
+  mask-image: linear-gradient(90deg,#000 8%,transparent 47%);
+  animation-name: poster-texture;
+}
+.bill { animation-name: poster-intro }
+.wing { animation-name: poster-side }
+.wash {
+  background:
+    repeating-linear-gradient(130deg,#03091c66 0 1.2cqw,transparent 1.2cqw 2.4cqw) left/22% 100% no-repeat,
+    repeating-linear-gradient(50deg,#03091c66 0 1.2cqw,transparent 1.2cqw 2.4cqw) right/22% 100% no-repeat,
+    linear-gradient(90deg,var(--fill),transparent 38% 62%,var(--fill));
+  mask-image: linear-gradient(90deg,#000,transparent 28% 72%,#000);
+  animation-name: poster-win;
+}
+.wash::after { background: radial-gradient(#fff5 1px,transparent 1.3px) 0 0/6px 6px; mask-image: none }
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background: linear-gradient(122deg,transparent 28%,#d6e4fa 44%,#2b343f 54%,transparent 74%);
+  opacity: .1;
+  animation-name: poster-sheen;
+}
+.bill {
+  position:absolute;
+  inset:0 6%;
+  display:grid;
+  grid-template-columns: 13% 19% 1fr 19% 13%;
+  place-items:center;
+  text-align:center;
+  font-size:min(2.28cqw,18cqh);
+}
+.bill > :nth-child(3) { grid-column: 4 }
+.bill svg { width: min(9.7cqw,76cqh); opacity:.86 }
+.bill strong { display:block; font:inherit; font-size:2.54em; line-height:.94 }
+.caption {
+  position:absolute;
+  bottom:9%;
+  width:100%;
+  text-align:center;
+  font-size:clamp(10px,1.45cqw,12cqh);
+  letter-spacing:.025em;
+}
+.call { animation-name: poster-caption }
+.spin { animation-name: poster-air }
+.coin-path, .coin-shadow {
+  position:absolute;
+  inset:0;
+  width:var(--coin);
+  height:var(--coin);
+  margin:auto;
+  perspective:70cqw;
+  animation-name: poster-path;
+}
+.coin-shadow {
+  background: radial-gradient(ellipse,#000 0%, transparent 68%);
+  animation-name: poster-shadow;
+}
+.coin {
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  animation-name: poster-spin;
+}
+.face,.edge {
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(#77839b,#fff,#636777,#dce7f9,#474959,#fff,#77839b);
+}
+.edge {
+  box-shadow:inset 0 0 0 1px #fff;
+  background:#80879a;
+}
+.edge::after {
+  content:"";
+  position:absolute;
+  inset:46% 0;
+  border-radius:25%;
+  transform:rotateX(90deg);
+  background:linear-gradient(90deg,#424958,#fff,#828da1,#fff,#383e48);
+}
+.face {
+  display:grid;
+  place-items:center;
+  backface-visibility:hidden;
+  box-shadow:inset 0 0 0 1px #fff9,0 2px 4px #0007;
+  transform:translateZ(calc(var(--coin) * .035));
+}
+.face.orange { transform:rotateX(180deg) translateZ(calc(var(--coin) * .035)) }
+.face::before {
+  content:"";
+  position:absolute;
+  inset:6%;
+  border-radius:50%;
+  border:1px solid #fff9;
+  background:linear-gradient(140deg,#63d8ff,#0557e7 60%,#052668);
+  box-shadow:0 0 0 2px #151f38;
+}
+.orange::before { background:linear-gradient(145deg,#ffb444,#f35406 60%,#802100) }
+.face svg { width:78%; position:relative }
+.face::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:linear-gradient(120deg,transparent 5%,#fff7 32%,transparent 50%);
+  animation-name: poster-glint;
+}
+.winner {
+  position:absolute;
+  inset:0 0 0 calc(50% + var(--shift) + var(--coin) * .78);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  animation-name: poster-announce;
+}
+.poster em { color:var(--accent); font:inherit }
+.winner p {
+  font:normal 670 min(1.94cqw,14cqh)/1.2 Inter,system-ui,sans-serif;
+  letter-spacing:-.02em;
+  color:white;
+  margin: .42em 0 0;
+  text-transform:none;
+  animation-name: poster-decision;
+}
+.begin {
+  position:absolute;
+  inset:0;
+  display:flex;
+  gap:.2em;
+  justify-content:center;
+  align-items:center;
+  font-size:min(6cqw,46cqh);
+  animation-name: poster-game;
+}
+.begin::before,.begin::after {
+  content:"";
+  width:.17em;
+  height:.72em;
+  background:white;
+  margin:0 .75em;
+  transform:skewX(-18deg);
+  box-shadow: .29em 0 var(--fill),-.29em 0 var(--fill);
+}
+.toss .poster, .toss .poster *, .toss .poster ::before, .toss .poster ::after, .toss .poster::before {
+  animation-duration:var(--duration);
+  animation-delay:var(--elapsed);
+  animation-fill-mode:both;
+  animation-timing-function:cubic-bezier(.24,.68,.32,1);
+}
+@keyframes poster-drift { to { transform:translate(-2.5%,4%) } }
+@keyframes poster-texture { to { transform:translate(1%,1%) } }
+@keyframes poster-sheen { from { transform:translateX(-16%) } to { transform:translateX(28%) } }
+@keyframes poster-intro { 0% {opacity:.55} 6%,36% {opacity:1} 44%,100% {opacity:0} }
+@keyframes poster-side { 0%,36% {opacity:1} 44%,100% {opacity:0} }
+@keyframes poster-win { 0%,36% {opacity:0} 44%,100% {opacity:1} }
+@keyframes poster-caption { 0%,10% { opacity:1 } 13%,100% { opacity:0 } }
+@keyframes poster-air { 0%,10%,39%,100% { opacity:0 } 14%,35% { opacity:1 } }
+@keyframes poster-shadow {
+  0%,11%,37%,43% {transform:translateY(50%) scale(1,.14);opacity:.85}
+  23% {transform:translateY(50%) scale(.55,.09);opacity:.3}
+  51%,100% {transform:translate(var(--shift),50%) scale(1,.14);opacity:0}
+}
+@keyframes poster-path {
+  0%,11% {transform:translateY(-12%) scale(.78)}
+  23% {transform:translateY(-30%) scale(.68);animation-timing-function:ease-in}
+  38%,43% {transform:none}
+  52%,70% {transform:translateX(var(--shift))}
+  77%,100% {transform:translateX(-65cqw)}
+}
+@keyframes poster-spin {
+  0%,11% {transform:rotateX(0deg);animation-timing-function:cubic-bezier(.32,.08,.49,1)}
+  38%,100% {transform:rotateX(var(--land))}
+}
+@keyframes poster-glint { 0%,10%,49%,100% {opacity:.12} 20%,39% {opacity:.8} 32% {opacity:0} }
+@keyframes poster-announce {
+  0%,43% {transform:translateX(38cqw);opacity:0}
+  52%,70% {transform:none;opacity:1}
+  77%,100% {transform:translateX(-50cqw);opacity:0}
+}
+@keyframes poster-decision { 0%,51% {transform:translateY(.5em);opacity:0} 56%,100% {transform:none;opacity:1} }
+@keyframes poster-game { 0%,74% {opacity:0; transform:translateX(18cqw)} 79%,100% {opacity:1;transform:none} }
+@keyframes poster-turn {
+  0%,89% { opacity:1;transform:perspective(90cqw) rotateX(0);animation-timing-function:ease-in }
+  94% {opacity:1;transform:perspective(90cqw) rotateX(-90deg)}
+  94.1%,100% { transform:perspective(90cqw) rotateX(-90deg);opacity:0 }
+}
+@container (max-aspect-ratio: 4/1) {
+  .poster { --coin:min(19cqw,54cqh); --shift:-32cqw; font-size:6cqw }
+  .bill { inset: 0 4%; grid-template-columns:30% 1fr 30%; grid-template-rows:50% 50%; font-size:3.75cqw }
+  .bill svg { width:min(18cqw,44cqh); align-self:end }
+  .bill svg:last-child {grid-row:1; grid-column:3}
+  .bill > :nth-child(3) {grid-column:3}
+  .bill div:nth-child(2) {grid-column:1}
+  .bill div {grid-row:2;align-self:start;margin-top:1.5cqh}
+  .bill strong {font-size:2.1em}
+  .winner {right:2%; left:32%;font-size:min(7.5cqw,20cqh)}
+  .winner em {display:block}
+  .winner p {font-size:min(4cqw,11cqh)}
+  .begin {font-size:7.4cqw}
+  .caption { bottom:16%;font-size:min(3.3cqw,9cqh) }
+}
+@media (prefers-reduced-motion: reduce) { .toss {display:none} }
+[data-reduce=true] .toss { display:none }
+.umpire {
+  display:inline-block;
+  padding:1px 5px;
+  font-size:10px;
+  font-weight:730;
+  border-radius:4px;
+  margin-inline-start:5px;
+  color:var(--team);
+  background:var(--wash);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduce=true]) .scoreboard:has(.toss) > :is(.status,.score-grid) {
+    animation: score-turn var(--flip-duration) ease-out var(--flip-offset) both;
+    transform-origin:50% 42%;
+  }
+}
+@keyframes score-turn {
+  0%,94% {opacity:0;transform:perspective(950px) rotateX(90deg)}
+  95% {opacity:1}
+  100% {opacity:1;transform:none}
+}
+/* Local extended clock. Keep the same poses, giving the call three seconds
+   and the decision its own hold before the final card flip. */
+.toss[data-extended=true] :is(.call,.spin,.coin,.coin-shadow) {
+  animation-duration:13s;
+  animation-delay:calc(1.6s + var(--elapsed));
+}
+.toss[data-extended=true] .coin-path { animation-name:extended-path }
+@keyframes extended-path {
+  0%,18% {transform:translateY(-12%) scale(.78)}
+  28% {transform:translateY(-30%) scale(.68);animation-timing-function:ease-in}
+  38%,39% {transform:none}
+  44%,74% {transform:translateX(var(--shift))}
+  77%,100% {transform:translateX(-65cqw)}
+}
+.toss[data-extended=true] .winner { animation-name:extended-announce }
+.toss[data-extended=true] .winner p { animation-name:extended-decision }
+.toss[data-extended=true] .begin { animation-name:extended-begin }
+.toss[data-extended=true] .poster { animation-name:extended-turn }
+@keyframes extended-announce {
+  0%,39% {transform:translateX(38cqw);opacity:0}
+  43%,74% {transform:none;opacity:1}
+  77%,100% {transform:translateX(-50cqw);opacity:0}
+}
+@keyframes extended-decision {
+  0%,55% {transform:translateY(.5em);opacity:0}
+  58%,100% {transform:none;opacity:1}
+}
+@keyframes extended-begin {
+  0%,75% {opacity:0;transform:translateX(18cqw)}
+  78%,100% {opacity:1;transform:none}
+}
+@keyframes extended-turn {
+  0%,94% {opacity:1;transform:perspective(90cqw) rotateX(0);animation-timing-function:ease-in}
+  97% {opacity:1;transform:perspective(90cqw) rotateX(-90deg)}
+  97.1%,100% {opacity:0;transform:perspective(90cqw) rotateX(-90deg)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduce=true]) .scoreboard:has(.toss[data-extended=true]) > :is(.status,.score-grid) {
+    animation-duration:8.5s;
+    animation-delay:calc(var(--flip-offset) + 8.5s);
+  }
+}

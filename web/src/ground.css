@@ -1,0 +1,253 @@
+/* One fixed outfield behind the normal document flow. */
+#root { isolation: isolate }
+:root {
+  --sand: #f6e0ab;
+  --grass: #bfd7a7;
+  --stripe: #6797542b;
+  --rope: #ffffefd9;
+  --lamp: #ecece4;
+  --bowler: #21599a;
+  --upcoming: #f5f5ee;
+  --float: 0 14px 38px #182d231f, 0 3px 9px #182d2312;
+}
+:root[data-dark=true] {
+  --sand: #79693f;
+  --grass: #04363e;
+  --stripe: #0017284a;
+  --rope: #8ad1f4ba;
+  --lamp: #fff8c2;
+  --bowler: #9dd1ff;
+  --upcoming: #112941;
+  --float: 0 14px 38px #0005, 0 3px 8px #0003;
+}
+.ground {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  background:
+    repeating-linear-gradient(120deg, transparent 0 5.2vw, var(--stripe) 5.2vw 10.4vw),
+    var(--grass);
+}
+.oval {
+  position: absolute;
+  inset: -9% 3%;
+  border: 3px solid var(--rope);
+  border-radius: 50%;
+}
+.oval::before {
+  content: '';
+  position: absolute;
+  inset: 15% 10%;
+  border: 1.5px dashed var(--rope);
+  border-radius: 50%;
+}
+.tower { display: none }
+@media (min-width: 1360px) and (min-height: 580px) {
+  .tower {
+    display: block;
+    position: absolute;
+    top: calc(var(--header-height) + 10px);
+    left: 1.8vw;
+    width: clamp(42px,3.4vw,62px);
+    color: #586957;
+    opacity: .78;
+  }
+  .tower.right { left: auto; right: 1.8vw; transform: scaleX(-1) }
+  .tower svg { position: relative; width: 100% }
+  [data-dark=true] .tower { opacity: 1; color: #78643d }
+  [data-dark=true] .tower svg {
+    mask-image: linear-gradient(black 30%, transparent);
+  }
+  [data-dark=true] .tower::before, [data-dark=true] .tower::after {
+    position: absolute;
+    content: '';
+    background: radial-gradient(ellipse, #ffcc6173, transparent 68%);
+    width: 280%;
+    aspect-ratio: 1;
+    left: -90%;
+    top: -38%;
+  }
+  [data-dark=true] .tower::after {
+    width: 350%;
+    height: 190%;
+    top: -12%;
+    left: -125%;
+    transform-origin: 50% 15%;
+    transform: rotate(-32deg);
+    background: radial-gradient(ellipse at 50% 26%, #ffda763b, transparent 61%);
+    mask-image: linear-gradient(90deg, transparent, black 45% 55%, transparent);
+  }
+  [data-dark=true] .tower circle { filter: drop-shadow(0 0 3px #ffc144) }
+}
+header { box-shadow: 0 2px 10px #00192e0d }
+header .logo { color: var(--brand) }
+header .avatar { --orange: var(--green) }
+nav a::after, .innings-tabs button::after { background: var(--green); height: 4px }
+.ground ~ main {
+  --surface-shadow: 0 4px 14px #14291614, 0 1px 3px #1429160d;
+}
+[data-dark=true] .ground ~ main { --surface-shadow: 0 3px 12px #00101e33 }
+.over-history, .context-row, .guidelines {
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--edge), var(--surface-shadow);
+}
+.over-history { padding: 12px 18px 16px }
+.context-row { margin-block: 16px; padding-inline: 18px; border-bottom: none }
+.guidelines { padding: 10px 16px }
+.over-history .tile { background: var(--soft); box-shadow: none }
+.over-history .tile:disabled { background: var(--upcoming) }
+.over-history .tile.current { background: var(--team); color: var(--paper) }
+.over-history .tile.current :is(i,span), .over-history .tile.current .boundary-marks span { color: inherit }
+.innings-trigger { background: var(--soft); box-shadow: none }
+[data-match-home] .predict .choices button { background: var(--soft) }
+[data-match-home] .predict .choices button[aria-pressed=true] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--tint);
+}
+.predict .primary:disabled { background: var(--soft); color: var(--muted) }
+[data-match-home] .predict .primary:enabled:hover, [data-match-home] .predict-login:enabled:hover {
+  background: color-mix(in srgb,var(--action) 88%,black);
+  color: var(--on-action);
+}
+[data-match-home] .scoreboard { margin-block: 22px 18px }
+.scorecard .batting .dismissed > * { color: var(--muted) }
+.out-label { white-space: nowrap; font-size: .86em; font-weight: 500 }
+.scorecard .bowling tbody th { color: var(--bowler); font-weight: 620 }
+.scorecard .batting tr.at-crease:not(:has(.strike)) > * { background: var(--paper); color: var(--ink) }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce=true]) .strike svg { animation: take-strike 360ms ease-out }
+}
+@keyframes take-strike {
+  from { opacity: .6; transform: scale(.88) }
+  50% { transform: scale(1.15) }
+}
+@media (min-width: 1360px) {
+  main[data-match-home] { width: 1224px }
+  .home { position: relative; column-gap: 56px }
+  .ground .pitch {
+    display: block;
+    position: absolute;
+    width: 56px;
+    top: clamp(414px, 46vh, 480px);
+    left: calc(50% + 112px);
+  }
+}
+@media (min-width: 1360px) and (max-width: 1400px) {
+  .oval { inset-inline: 2% }
+}
+@media (max-width: 1359px) {
+  .oval { border-width: 2px }
+  .ground { opacity: .76 }
+}
+@media (max-width: 720px) {
+  #root { position: relative; min-height: 100dvh }
+  .ground { position: fixed; opacity: .62; background-image: repeating-linear-gradient(120deg, transparent 0 44px, var(--stripe) 44px 88px) }
+  .oval { opacity: .52; height: 118vh; top: -9vh }
+  .over-history { padding: 10px 10px 14px; margin-inline: -6px }
+  .context-row { padding: 10px 12px; margin-block: 12px }
+  [data-match-home] .scoreboard { margin-block: 12px }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  [data-match-home] .scoreboard { margin-block: 10px; padding-block: 8px }
+  .over-history { padding-block: 7px 10px; margin-bottom: 10px }
+  .timeline-head { margin-bottom: 5px }
+  .home .sheet { padding-top: 16px }
+}
+
+
+.pitch { display: none; color: #fff8d9 }
+.stumps path { transform-box: fill-box; transform-origin: center bottom }
+.wicket-fall .stumps { animation: stump-flash 1250ms ease-in-out }
+.wicket-fall .leg, .wicket-fall .off { animation: tilt-stump 1200ms ease-out }
+.wicket-fall .bail-left, .wicket-fall .bail-right { animation: lift-bail 1200ms ease-out }
+.stumps .off, .stumps .bail-right { --side: 1 }
+@keyframes stump-flash {
+  15%, 52% { color: #e02335; filter: drop-shadow(0 0 3px #ed273e91) }
+}
+@keyframes tilt-stump {
+  25%, 58% { transform: rotate(calc(24deg * var(--side,-1))) }
+}
+@keyframes lift-bail {
+  32% { transform: translate(calc(9px * var(--side,-1)), -12px) rotate(calc(52deg * var(--side,-1))) }
+  65% { transform: translate(calc(13px * var(--side,-1)), 3px) rotate(calc(128deg * var(--side,-1))) }
+}
+header { background: linear-gradient(110deg,#f2f6e9, #fffdf6 42%, #f0f6fa) }
+[data-dark=true] header { background: var(--paper) }
+header :focus-visible { outline-offset: 1px }
+#root:not(:has(.ground)) {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 0 0,#faf3d9aa,transparent 44%),
+    radial-gradient(ellipse at 98% 0,#dbe8faac,transparent 44%),
+    radial-gradient(ellipse at 50% 100%,#fffbed99,transparent 54%),
+    linear-gradient(124deg,#cedeBD,#e1efdf 48%,#c4e3cf);
+}
+[data-dark=true] #root:not(:has(.ground)) {
+  background: radial-gradient(ellipse at bottom left,#103631,transparent 68%),
+    radial-gradient(ellipse at 100% 15%,#192c49,transparent 57%),#091629;
+}
+#root:not(:has(.ground)) main .panel {
+  background: color-mix(in srgb,var(--paper) 89%,transparent);
+}
+#root:has(dialog.access[open]) > :is(main,.ground) { visibility: hidden }
+.insights-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 245ms ease, opacity 215ms ease;
+}
+.insights-reveal > div { min-height: 0; overflow: clip }
+.insights-reveal[inert] { grid-template-rows: 0fr; opacity: 0 }
+.insights-reveal .plot { transition: transform 250ms ease }
+.insights-reveal[inert] .plot { transform: translateY(5px) }
+@media(min-width:721px) {
+  .over-preview .preview-title { grid-template-columns: 1fr auto }
+}
+@media (forced-colors:none) {
+  :root { --thumb: #555b5c; --track: #e8ebe6 }
+  :root[data-dark=true] { --thumb: #81898e; --track: #172733 }
+  html, #root :is(.scroll,.feed-list,.ask-history,.over-preview,.thread,.innings-options,dialog,.chart-table) {
+    scrollbar-color: var(--thumb) var(--track);
+  }
+}
+
+/* The outfield cursor flows through layout wrappers. Only text and controls
+   opt out, so inserting a card or a message cannot reset surrounding space. */
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :where(html:not([data-standard-cursor=true]):has(#root > .ground):not(:has(dialog[open]))) {
+    --field-cursor: url('/cricket-bat.svg') 3 3, auto;
+    cursor: var(--field-cursor);
+
+    & :where(h1,h2,h3,h4,p,th,td,b,strong,small,time,dt,dd,li,em,
+      .delivery > span,.status span,.score-line span,.context-equation,.opponent,
+      .sequence .row span,.rates span,.total span,.detail-meta,.batting-target,.stats,.floating-score,
+      select,label,[draggable=true]) { cursor: auto }
+
+    & :where(.field,input,textarea,[contenteditable=true],.chat-message p > span) { cursor: text }
+    & :where(input,textarea)::placeholder { cursor: inherit }
+    & :where(a[href],button,summary,[role=button],[role=option]) { cursor: pointer }
+    & :where(:disabled,[aria-disabled=true]) { cursor: not-allowed }
+
+    /* Keep the grip, disabled buttons and links in charge of their icons. */
+    & :where(svg,.chat-message p,.chat-message .avatar) { cursor: var(--field-cursor) }
+    & :where(a[href],button,summary,label,[role=button],[role=option]) :where(*) {
+      cursor: inherit;
+    }
+    & :where(.field > small) { cursor: inherit }
+  }
+}
+
+.field-ball {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  user-select: none;
+}
+.field-ball[hidden] { display: none }

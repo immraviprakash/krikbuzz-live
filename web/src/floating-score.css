@@ -1,0 +1,96 @@
+.floating-score {
+  position: fixed;
+  user-select: none;
+  z-index: 6;
+  inset: 0 auto auto 0;
+  margin: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  width: min(256px, 100vw - 24px);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--edge), var(--float);
+  opacity: 1;
+  transition: opacity 160ms, visibility 160ms, box-shadow 180ms ease;
+  line-height: 1.3;
+  font-size: 13px;
+  font-weight: 550;
+}
+.floating-score[inert],
+#root:has(dialog[open],.over-preview,.innings-options:not([inert]),.menu.panel) .floating-score {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.floating-score button {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  width: 32px;
+  position: relative;
+  color: var(--ink);
+  transition: color 150ms, background-color 150ms;
+}
+/* The link's hit area extends through the outer padding. Controls sit above it. */
+.floating-link::before { content: ''; position: absolute; inset: 0; border-radius: 16px }
+.floating-score .floating-link { cursor: grab; touch-action: none; -webkit-user-drag: none }
+.floating-score[data-dragging] .floating-link { cursor: grabbing }
+.floating-score[data-dragging] {
+  box-shadow: inset 0 0 0 1px var(--edge), var(--float), 0 8px 20px #00182926;
+}
+.floating-score button:last-child { color: var(--muted) }
+.floating-score button:is(:hover,:focus-visible) { color: var(--green); background: var(--soft) }
+.score-tip {
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 3px 10px #00182924;
+  font-size: 12px;
+  font-weight: 550;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.score-tip[data-tip=return] { left: 0; right: auto }
+.floating-score[data-tip-below=true] .score-tip { bottom: auto; top: calc(100% + 7px) }
+.score-tip[aria-hidden=false] { opacity: 1 }
+.floating-link { flex: 1; min-width: 0; padding: 3px 7px; border-radius: 8px }
+.floating-link:hover { color: var(--ink); background: var(--soft) }
+.floating-name, .floating-line, .floating-line small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.floating-name { font-weight: 670 }
+.floating-name .emblem { width: 18px }
+.floating-line { color: var(--muted); margin-block: 2px }
+.floating-line b { font-size: 20px; color: var(--team); font-weight: 720 }
+.floating-line small { margin-left: auto; font-size: 11px; overflow-wrap: anywhere }
+.floating-line .dot { flex: none; width: 6px; height: 6px }
+.floating-summary { font-size: 12px }
+.floating-score[data-mini=true] { width: 234px }
+.floating-score[data-mini=true] .floating-summary,
+.floating-score[data-mini=true] .floating-name,
+.floating-score[data-mini=true] > div button:last-child { display: none }
+.floating-score[data-mini=true] .floating-line { justify-content: center }
+@media(max-width:560px) {
+  .floating-score { width: min(248px, 100vw - 24px) }
+  .floating-score > div { display: flex }
+  .floating-score button { min-height: 38px; width: 36px }
+  .floating-line b { font-size: 16px }
+  .floating-score .floating-summary { display: none }
+  .floating-line small { font-size: 10px }
+}
+
+.floating-score[data-mini=true] .emblem { width: 16px }
+.floating-score[data-mini=true] .floating-line b { font-size: 16px }
+.floating-score .floating-line small { min-width: 0 }
+@media(max-width: 560px) {
+  .floating-score[data-mini=true] { width: 220px }
+}

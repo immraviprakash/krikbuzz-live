@@ -1,0 +1,83 @@
+.nav-small, .login-button svg { display: none }
+
+@media (max-width: 790px) {
+  :root {
+    --nav-bottom: calc(12px + env(safe-area-inset-bottom));
+    --nav-space: calc(78px + var(--nav-bottom));
+    scroll-padding-bottom: var(--nav-space);
+  }
+  header { padding-top: env(safe-area-inset-top) }
+  header .bar {
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+    width: 100%;
+  }
+  header .login-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--brand);
+    padding: 0;
+  }
+  .login-button svg { display: block }
+  .login-button span, .nav-wide, .match-nav nav a::after { display: none }
+  .match-nav nav {
+    position: fixed;
+    inset: auto max(14px, env(safe-area-inset-right)) var(--nav-bottom) max(14px, env(safe-area-inset-left));
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    margin: 0;
+    gap: 1px;
+    padding: 5px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 5px 22px #08193326, 0 0 0 1px #11253e0c;
+  }
+  .match-nav nav a {
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    outline-offset: -2px;
+    color: #182c48;
+    font-size: clamp(10.5px, 3vw, 13px);
+    font-weight: 570;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    text-transform: none;
+    border-radius: 17px;
+    transition: color .18s, background-color .18s;
+  }
+  .nav-small { display: grid; justify-items: center; gap: 4px }
+  .match-nav nav a.active { background: #fff0e4; color: #b94200; font-weight: 680 }
+  .match-nav nav a.active svg { color: #ed580b }
+  [data-dark=true] .match-nav nav { background: #0c213a; box-shadow: 0 6px 24px #0005, inset 0 0 0 1px #ffffff14 }
+  [data-dark=true] .match-nav nav a { color: #d8e6f5 }
+  [data-dark=true] .match-nav nav a.active { background: #432d27; color: #ffab69 }
+  [data-dark=true] .match-nav nav a.active svg { color: #ff934c }
+  #root main.wrap { padding-bottom: calc(var(--nav-space) + 20px) }
+  /* Reserve the docked score's footprint at the end of each match route.
+     Keep it stable as the full score crosses the sticky header. */
+  #root main.wrap:has(.floating-score) {
+    padding-bottom: calc(var(--nav-space) + 102px);
+  }
+  @media (max-width: 560px) {
+    #root main.wrap:has(.floating-score) { padding-bottom: calc(var(--nav-space) + 72px) }
+  }
+  #root .floating-score { margin-bottom: var(--nav-space) }
+  #root:has(dialog[open], .conversation form:focus-within) .match-nav nav,
+  #root:has(.conversation form:focus-within) .floating-score { display: none }
+  .conversation form.field { scroll-margin-block: 18px }
+  @media (prefers-reduced-motion: reduce) {
+    .match-nav nav a { transition: none }
+  }
+  .chat .conversation { height: clamp(320px, calc(100dvh - 155px - var(--nav-space)), 740px) }
+  @media (max-height: 520px) {
+    .chat .conversation { height: auto }
+    .match-nav nav a { height: 46px }
+    .nav-small { gap: 1px }
+    .nav-small svg { height: 19px }
+  }
+}

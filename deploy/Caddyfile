@@ -1,0 +1,42 @@
+{
+	log {
+		level WARN
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+			}
+		}
+	}
+	servers {
+		protocols h1 h2
+		max_header_size 16KiB
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 2m
+		}
+	}
+}
+
+{$PUBLIC_HOST} {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	@static not path /api /api/* /ws /ws/*
+	encode @static zstd gzip
+	request_body {
+		max_size 8192
+	}
+
+	# Keep streaming responses and WebSockets open. The app handles SPA routing
+	# and chooses cache policy after looking up the requested asset.
+	reverse_proxy app:8000 {
+		header_up -Forwarded
+		header_up -X-Real-IP
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 30s
+		}
+	}
+}

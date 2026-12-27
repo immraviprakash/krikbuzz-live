@@ -1,0 +1,554 @@
+/* A fixed-width scoring rail. The two statistics columns stay in normal flow. */
+.scoreboard {
+  --beam:#0865fc;
+  --spark:#68d5ff;
+  overflow:clip;
+  isolation:isolate;
+}
+.scoreboard[data-team=bolts] { --beam:#e76000; --spark:#ffb052 }
+.scoreboard .free-next { color:var(--extra) }
+.scoreboard .sequence {
+  --pad:clamp(12px,1.6vw,24px);
+  --zone:29%;
+  position:relative;
+  container-type:inline-size;
+  color:#eff6ff;
+  background:linear-gradient(115deg,#112d4d,#09182c 50%,#123256);
+  overflow:hidden;
+  padding:0;
+  border:none;
+  justify-content:center;
+  align-items:stretch;
+  flex-direction:column;
+  gap:12px;
+}
+@media(min-width:891px) {
+  .scoreboard .sequence {
+    position:absolute;
+    inset:0 0 0 auto;
+    width:37%;
+  }
+  .scoreboard .score-grid { grid-template-columns:29fr 33fr 38fr }
+  .scoreboard .status { max-width:62% }
+  .scoreboard .equation { min-height:96px }
+}
+@media(max-width:890px) {
+  .scoreboard .sequence {
+    height:118px;
+    gap:6px;
+    margin:0 -24px -22px;
+    padding-block:4px;
+    --pad:24px;
+  }
+}
+@media(min-width:721px) and (max-width:890px) {
+  .scoreboard .sequence { margin:0 -14px -18px; --pad:18px }
+}
+@media(max-width:720px) {
+  .scoreboard .sequence { margin:0 -12px -12px; --pad:13px }
+}
+@media(max-width:560px) {
+  .scoreboard .equation { min-height:82px }
+}
+@media(max-width:380px) {
+  .scoreboard .sequence { --pad:10px; --zone:26%; --zone-px:26cqw }
+}
+.scoreboard .sequence .row, .scoreboard .sequence .balls {
+  margin-left:var(--pad);
+  width:calc(100% - var(--zone) - var(--pad));
+  max-width:none;
+  z-index:1;
+}
+.scoreboard .sequence .row { justify-content:flex-start; gap:clamp(8px,4cqw,24px); align-items:center }
+.scoreboard .sequence h2 { font-size:clamp(13px,4cqw,17px); color:#fff; white-space:nowrap }
+.scoreboard .sequence .row span { font-size:clamp(12px,3.5cqw,15px); color:#c1d5ec; white-space:nowrap }
+.scoreboard .sequence .balls {
+  --gap:clamp(4px,1.35cqw,9px);
+  --count:6;
+  --ball:clamp(25px,calc((100cqw - var(--zone-px,29cqw) - var(--pad) + var(--gap)) / var(--count) - var(--gap)),36px);
+  gap:var(--gap);
+  justify-content:start;
+  align-content:center;
+  min-height:36px;
+}
+.scoreboard .sequence .balls[data-count="7"] { --count:7 }
+@container (max-width:320px) {
+  .scoreboard .sequence .balls { --gap:5px }
+}
+@media (max-width:890px) {
+  .scoreboard .sequence:has(.balls[data-count="8"]) { gap:3px; padding-block:2px }
+  .scoreboard .sequence .balls { --ball:clamp(25px,calc((100cqw - var(--zone-px,29cqw) - var(--pad) + var(--gap)) / var(--count) - var(--gap)),30px) }
+}
+.scoreboard .sequence .balls[data-count="8"] {
+  --ball:25px;
+  --gap:5px;
+  max-width:none;
+  max-height:91px;
+  padding:5px 4px 1px 0;
+  align-content:start;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.scoreboard .balls li > button.indicator { background:#eaf3ff; color:#0a1c34 }
+.scoreboard .balls li > span.unplayed { color:#98acc4; background:#819dbe2d; box-shadow:none }
+.scoreboard .sequence .balls li > button.indicator.four { color:#003731; background:#60ebce }
+.scoreboard .sequence .balls li > button.indicator.six { color:#021937; background:#66caff }
+.scoreboard[data-team=bolts] .sequence .balls li > button.indicator:is(.four,.six) { color:#351703; background:#ffa34c }
+.scoreboard .sequence .balls li > button.indicator.extra:not(.six,.four) { color:#301600; background:#ffbf55 }
+.scoreboard .sequence .balls li > button.indicator.out { color:white; background:#cf2044 }
+.moment {
+  --target:calc(100% - var(--zone) / 2);
+  --ink-light:var(--spark);
+  --flare:var(--beam);
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  animation: moment-settle 2330ms both;
+}
+.moment[data-play=four] { --flare:color-mix(in srgb,var(--beam) 65%,#138476); --ink-light:color-mix(in srgb,var(--spark) 65%,#53ffbd) }
+[data-team=bolts] .moment[data-play=four] { --flare:#c95707; --ink-light:#ffc370 }
+.moment[data-play=wicket] { --flare:#db073b; --ink-light:#ff8294 }
+.moment[data-play=extra] { --flare:#be6006; --ink-light:#ffcb65 }
+.moment-light {
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(119deg,#040d2724 0 3cqw,transparent 3cqw 8cqw),
+    radial-gradient(ellipse 46% 105% at var(--target) 55%,var(--flare),transparent);
+  mask-image:linear-gradient(90deg,transparent 34%,black 85%);
+  animation:moment-wash 2240ms ease-out both;
+}
+.moment-pulse {
+  position:absolute;
+  left:var(--x);
+  top:var(--y);
+  width:clamp(28px,8cqw,38px);
+  aspect-ratio:1;
+  border:1.5px solid var(--ink-light);
+  border-radius:50%;
+  animation:mark-delivery 490ms ease-out both;
+}
+.moment-flight {
+  position:absolute;
+  inset:var(--y) auto auto var(--x);
+  --dx:calc(var(--target) - var(--x));
+  width:100%;
+  height:1px;
+  animation:trail-arc 485ms ease-in both;
+}
+.moment-flight i {
+  position:absolute;
+  width:clamp(24px,13cqw,68px);
+  right:100%;
+  height:3px;
+  border-radius:60%;
+  color:var(--ink-light);
+  background:linear-gradient(90deg,transparent,currentColor,#fff);
+  filter:drop-shadow(0 0 4px currentColor);
+}
+.moment-flight i::after {
+  content:"";
+  position:absolute;
+  right:0;
+  top:-1px;
+  width:5px;
+  height:5px;
+  background:white;
+  box-shadow:0 0 6px 2px currentColor;
+  border-radius:50%;
+}
+.moment-call {
+  position:absolute;
+  inset:0 0 0 auto;
+  width:var(--zone);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink-light);
+  animation:moment-hit 610ms 360ms cubic-bezier(.18,.87,.21,1) both;
+}
+.moment-call strong {
+  font:italic 700 clamp(40px,17cqw,82px)/.95 "Barlow Toss",sans-serif;
+  color:#fff;
+  text-shadow:0 0 13px var(--ink-light);
+}
+.moment[data-play=extra] .moment-call strong { font-size:clamp(32px,11.5cqw,58px); color:#ffe2a5 }
+.moment-call b { font-size:clamp(10px,2.7cqw,14px); text-transform:uppercase; color:#fff; letter-spacing:.13em; margin-top:5px }
+.moment-call small { font-size:clamp(9px,2.8cqw,13px); color:white; font-weight:650; line-height:1.3 }
+.moment-call .cast-sparks {
+  position:absolute;
+  width:95%;
+  top:44%;
+  transform:translateY(-50%);
+  animation:delivery-sparks 640ms 440ms both;
+}
+.moment[data-play=four] .cast-sparks { width:72%; color:#d3fffc }
+.moment[data-play=four] .moment-call strong { font-size:clamp(38px,15cqw,74px) }
+.moment[data-play=wicket] .moment-call strong { font-size:clamp(38px,14cqw,72px) }
+.moment[data-play=wicket] .moment-call { animation-name:wicket-impact }
+.moment, .moment *, .moment .moment-call .cast-sparks { animation-delay:var(--seek) }
+.moment .moment-call { animation-delay:calc(360ms + var(--seek)) }
+.moment .moment-call .cast-sparks { animation-delay:calc(440ms + var(--seek)) }
+@keyframes mark-delivery { from {transform:translate(-50%,-50%) scale(.84)} to {opacity:0;transform:translate(-50%,-50%) scale(1.78)} }
+@keyframes moment-settle { 0%,80% {opacity:1} to {opacity:0} }
+@keyframes moment-wash { from {opacity:.1;transform:translateX(8%)} 22%,80% {opacity:1;transform:none} to {opacity:.35} }
+@keyframes moment-hit { from {opacity:0;transform:scale(.48) translateY(9%)} 44% {opacity:1;transform:scale(1.09)} to {transform:none} }
+@keyframes wicket-impact { from {opacity:0;transform:scale(1.48)} 36% {opacity:1;transform:scale(.94)} to {transform:none} }
+@keyframes delivery-sparks {
+  0% {opacity:0;transform:translateY(-50%) scale(.2)}
+  25% {opacity:1}
+  100% {opacity:0;transform:translateY(-50%) scale(1.24) rotate(17deg)}
+}
+@keyframes trail-arc {
+  0% {opacity:0;transform:translateX(0)}
+  16% {opacity:1}
+  54% {transform:translate(calc(var(--dx) * .54),2px)}
+  89% {opacity:1}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy))}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduce=true]) .sequence:has(.moment) [data-latest] .indicator { animation: token-in 320ms ease-out both }
+  :root:not([data-reduce=true]) .ground:has(~ main .moment:is([data-play=four],[data-play=six])) .tower svg {
+    animation: lamp-flare 2020ms ease-out;
+  }
+}
+@keyframes lamp-flare {
+  0%,100% {filter:none}
+  22%,60% {filter:brightness(1.6) drop-shadow(0 0 12px #fff5b2)}
+}
+@keyframes token-in { 0% {opacity:.6;transform:translateY(3px) scale(.86)} 47% {transform:scale(1.11)} 100% {transform:none} }
+
+
+/* One clock for the whole card. All motion seeks to the same committed event. */
+.cast {
+  position:absolute;
+  inset:0;
+  container-type:size;
+  border-radius:inherit;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:2;
+  color:#fff;
+  --gold:#ffe08b;
+}
+.cast [data-side=waves] { --paint:#075fed; --highlight:#80d6ff }
+.cast [data-side=bolts] { --paint:#e75b08; --highlight:#ffb273 }
+.cast [data-side=neutral] { --paint:#455974; --highlight:#c9dbf5 }
+.cast-face,.cast-field,.cast-complete,.cast-side,.cast-result {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+}
+.cast-face {
+  border-radius:inherit;
+  overflow:hidden;
+  background:#090d15;
+  animation-name:cast-enter;
+}
+.cast.break .cast-face { animation-name:cast-break }
+.cast-field {
+  justify-content:space-between;
+  isolation:isolate;
+  background:linear-gradient(90deg,var(--paint),transparent 38% 62%,var(--paint));
+  overflow:hidden;
+}
+.cast-field::before {
+  animation:cast-drift var(--span) var(--seek) both;
+  content:"";
+  position:absolute;
+  inset:-25%;
+  background:linear-gradient(110deg,transparent 20%,#91adcf24,transparent 62%);
+}
+.cast-field i {
+  position:absolute;
+  inset:-10% auto -10% -2%;
+  width:35%;
+  background:radial-gradient(#ffffff54 1px,transparent 1.4px) 0 0 / 6px 6px,
+    repeating-linear-gradient(125deg,#02091960 0 1.6cqw,transparent 1.6cqw 3.2cqw,#0209194d 3.2cqw 3.55cqw,transparent 3.55cqw 4.3cqw);
+  mask-image:linear-gradient(90deg,black 14%,transparent 85%);
+  animation-name:cast-drift;
+}
+.cast-field i + i { left:auto;right:-2%;scale:-1 1 }
+.cast-field.cast-change { animation-name:cast-palette }
+.cast-side, .cast-result, .cast-complete {
+  text-transform:uppercase;
+  font:italic 700 min(4.25cqw,30cqh)/1 "Barlow Toss",sans-serif;
+  letter-spacing:-.012em;
+}
+.cast-side { left:15%; gap:2.5cqw; animation-name:cast-first }
+.cast-side.cast-chase { animation-name:cast-second }
+.cast-side > svg { width:min(9.7cqw,77cqh) }
+.cast-copy, .cast-stat { display:flex;flex-direction:column;gap:min(.9cqw,6cqh) }
+.cast-copy small, .cast-stat small {
+  color:var(--highlight,var(--gold));
+  font-size:.4em;
+  letter-spacing:.012em;
+}
+.cast-copy span {
+  text-transform:none;
+  font:normal 650 min(1.64cqw,12cqh)/1.15 Inter,system-ui,sans-serif;
+  letter-spacing:-.02em;
+  color:#e3edff;
+}
+.cast-stat { position:absolute;left:53%;width:27%;align-items:center }
+.cast-stat::before, .cast-totals::before {
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  border-left:1px solid #fff6;
+  transform:skewX(-11deg);
+}
+.cast-stat strong { font-size:1.55em;line-height:.9 }
+.cast-complete { justify-content:center;gap:18cqw;animation-name:cast-title }
+.cast-cup {
+  position:absolute;
+  width:min(8.7cqw,70cqh);
+  left:50%;
+  translate:-50% 0;
+  filter:drop-shadow(0 0 2cqw #ffb14755);
+  animation-name:cast-cup;
+}
+.cup-shine { animation-name:cup-glint }
+.cast-result { animation-name:cast-result; left:21.5%; gap:2.5cqw }
+.cast-result.neutral { left:25%;animation:none }
+.cast-result > svg { width:min(8.3cqw,66cqh) }
+.cast-result .cast-copy span { font-size:min(1.92cqw,14cqh);color:white }
+.cast-result .cast-copy small { color:var(--gold) }
+.cast-totals {
+  position:absolute;
+  left:40.5cqw;
+  display:grid;
+  width:24cqw;
+  padding-left:3.5cqw;
+  font:normal 650 min(1.46cqw,11cqh)/1.1 Inter,system-ui,sans-serif;
+  text-transform:none;
+  letter-spacing:-.01em;
+}
+.cast-totals > div { display:grid; grid-template-columns:2.6cqw 1fr auto 5.6cqw;gap:.66cqw;align-items:center;padding-block:min(1cqw,7cqh) }
+.cast-totals > div + div { border-top:1px solid #ffffff2a }
+.cast-totals svg { color:var(--highlight);width:100% }
+.cast-totals b { font-size:1.2em }
+.cast-totals [data-won=true] b { color:var(--gold) }
+.cast-totals span { font-size:.88em; color:#cad9ee }
+.cast .cast-sparks { width:min(16cqw,127cqh);position:absolute;color:#ffdb83;animation-name:cast-burst }
+.cast .cast-sparks.left { left:0 }
+.cast .cast-sparks.right { right:0;scale:-1 1 }
+.cast .cast-face, .cast .cast-face * {
+  animation-duration:var(--span);
+  animation-delay:var(--seek);
+  animation-timing-function:cubic-bezier(.24,.68,.28,1);
+  animation-fill-mode:both;
+}
+@keyframes cast-drift { to {transform:translateX(2cqw)} }
+@keyframes cast-enter { 0%,10%,100% {opacity:0} 16%,94% {opacity:1} }
+@keyframes cast-break {
+  0%,7% {opacity:0;transform:perspective(90cqw) rotateX(70deg)}
+  14%,92% {opacity:1;transform:none}
+  99% {opacity:1}
+  100% {opacity:0;transform:perspective(90cqw) rotateX(-90deg)}
+}
+@keyframes cast-first {
+  0%,8% {opacity:0;transform:translateX(4%)}
+  15%,44% {opacity:1;transform:none}
+  51%,100% {opacity:0;transform:translateX(-5%)}
+}
+@keyframes cast-second {
+  0%,48% {opacity:0;transform:translateX(7%)}
+  57%,100% {opacity:1;transform:none}
+}
+@keyframes cast-palette { 0%,44% {opacity:0} 56%,100% {opacity:1} }
+@keyframes cast-title {
+  0%,11% {opacity:0}
+  16%,29% {opacity:1;transform:none}
+  38%,100% {opacity:0;transform:scaleX(1.3)}
+}
+@keyframes cast-cup {
+  0%,11% {opacity:0;transform:scale(.8)}
+  16%,28% {opacity:1;transform:none}
+  41%,100% {opacity:1;transform:translateX(-35cqw)}
+}
+@keyframes cup-glint { 0%,16%,30%,100% {opacity:0} 21% {opacity:1} }
+@keyframes cast-result {
+  0%,33% {opacity:0;transform:translateX(5%)}
+  43%,100% {opacity:1;transform:none}
+}
+@keyframes cast-burst {
+  0%,31% {opacity:0;transform:scale(.1)}
+  39% {opacity:1}
+  57%,100% {opacity:0;transform:scale(1) rotate(19deg)}
+}
+@container (max-aspect-ratio: 4/1) {
+  .cast-side {left:6%;gap:3cqw;font-size:min(5.45cqw,20cqh)}
+  .cast-side > svg {width:15cqw}
+  .cast-copy span,.cast-result .cast-copy span {font-size:min(2.8cqw,10cqh)}
+  .cast-stat {left:67%;width:28%}
+  .cast-stat strong {font-size:1.65em}
+  .cast-result {left:21%;gap:1.7cqw;font-size:4.5cqw}
+  .cast-totals {left:42cqw;width:33cqw;font-size:2cqw}
+  .cast-totals > div {grid-template-columns:3cqw 1fr auto 6cqw}
+  .cast-complete {font-size:6cqw}
+  .cast-cup {width:12cqw}
+  .cast-copy small,.cast-stat small {font-size:.5em}
+}
+@container (max-width:550px) {
+  .cast-side {inset:0;flex-direction:column;justify-content:center;text-align:center;font-size:8.2cqw;gap:2.4cqh}
+  .cast-side > svg {width:min(19cqw,21cqh)}
+  .cast-stat {position:static;width:auto;align-items:center;gap:1cqh}
+  .cast-stat::before, .cast-totals::before {display:none}
+  .cast-copy {gap:1.6cqh}
+  .cast-copy span,.cast-result .cast-copy span {font-size:4cqw}
+  .cast-complete {font-size:7.6cqw;gap:29cqw}
+  .cast-cup {width:21cqw;top:50%;translate:-50% -50%;animation-name:compact-cup}
+  .cast-result,.cast-result.neutral {
+    inset:0;
+    display:grid;
+    grid-template-columns:21cqw 1fr;
+    padding:29cqh 8cqw 7cqh;
+    align-content:center;
+    gap:4cqh 4cqw;
+    font-size:7cqw;
+  }
+  .cast-result.neutral {padding-top:7cqh;text-align:center}
+  .cast-result.neutral .cast-copy {grid-column:1/-1}
+  .cast-result > svg {width:21cqw}
+  .cast-totals {position:static;grid-column:1/-1;width:100%;font-size:4.3cqw;padding:0}
+  .cast-totals > div {grid-template-columns:8cqw 1fr auto 14cqw;gap:2.8cqw;padding-block:2.2cqh}
+  .cast .cast-sparks {width:29cqw;top:7cqh}
+}
+@keyframes compact-cup {
+  0%,11% {opacity:0;transform:scale(.8)}
+  16%,28% {opacity:1;transform:none}
+  41%,100% {opacity:1;transform:translate(-5cqw,-31cqh)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .cast *, .cast-field::before, .moment *,.moment {animation:none!important}
+  .cast-complete,.cast-sparks,.moment-flight,.moment-pulse,.cast.break {display:none}
+  .cast-cup {transform:translateX(-35cqw)}
+}
+[data-reduce=true] :is(.cast *, .moment *, .moment),[data-reduce=true] .cast-field::before { animation:none!important }
+[data-reduce=true] :is(.cast-complete,.cast-sparks,.moment-flight,.moment-pulse,.cast.break) {display:none}
+[data-reduce=true] .cast-cup {transform:translateX(-35cqw)}
+@media(max-width:600px) {
+  [data-reduce=true] .cast-cup {transform:translate(-5cqw,-31cqh)}
+}
+@media(max-width:600px) and (prefers-reduced-motion:reduce) {
+  .cast-cup {transform:translate(-5cqw,-31cqh)}
+}
+
+/* One button per physical delivery, including in the history sheet and recovery. */
+:is(.sequence, .over-preview, .delivery, .recovery) button.indicator {
+  display:inline-grid;
+  position:relative;
+  place-items:center;
+  vertical-align:middle;
+  width:var(--ball,32px);
+  height:var(--ball,32px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  font-weight:700;
+  font-size:14px;
+  line-height:1;
+  border-radius:50%;
+  white-space:nowrap;
+  overflow:visible;
+  touch-action:manipulation;
+}
+.over-preview li button.indicator { justify-self:center }
+button.indicator > span { pointer-events:none; white-space:nowrap; line-height:1 }
+button.indicator[data-suffix] > span:first-child {
+  font-size:clamp(10px,calc(var(--ball,32px) * .395),13px);
+  letter-spacing:-.03em;
+}
+button.indicator[data-suffix] > span:first-child span { font-size:.9em; font-weight:750 }
+button.indicator[data-badge] > span:first-child { transform:translate(-1px,3px); font-size:clamp(12px,calc(var(--ball,32px)*.46),14px) }
+.scoreboard .sequence .balls li > button.indicator.extra[data-badge]:is(.four,.six) {
+  background:#eaf3ff;
+  color:#0b2037;
+}
+button.indicator[data-badge][data-suffix] > span:first-child {
+  font-size:clamp(10.5px,calc(var(--ball,32px) * .39),13px);
+  transform:translateY(2.5px);
+}
+button.indicator .ball-badge {
+  position:absolute;
+  top:-4px;
+  right:-3px;
+  display:grid;
+  place-items:center;
+  min-width:14px;
+  height:13px;
+  padding:0 2px;
+  border:1px solid #ffd586;
+  border-radius:9px;
+  font:800 9px/1 Inter,system-ui,sans-serif;
+  letter-spacing:-.025em;
+  color:#371900;
+  background:#ffbf47;
+  box-shadow:0 1px 2px #06142535;
+}
+button.indicator[data-badge=W] .ball-badge { background:#c81639; color:white; border-color:#ffb0ac }
+button.indicator:is(:hover,:focus-visible) { outline:2px solid var(--team); outline-offset:1px }
+.scoreboard button.indicator:is(:hover,:focus-visible) { outline-color:white }
+.ball-detail {
+  position:fixed;
+  z-index:100;
+  display:grid;
+  gap:4px;
+  width:max-content;
+  max-width:min(315px,calc(100vw - 16px));
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--edge);
+  box-shadow:var(--float);
+  border-radius:12px;
+  padding:11px 14px;
+  font:500 13px/1.32 Inter,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+  pointer-events:none;
+}
+.ball-detail b { font-size:15px; font-weight:710 }
+.ball-detail > span:last-child { color:var(--muted); font-size:12px }
+/* The live card keeps receiving updates above this independent, non-interactive strip. */
+.live-presentation {
+  position:relative;
+  height:clamp(146px,15vw,210px);
+  border-radius:var(--radius,16px);
+  pointer-events:none;
+  overflow:clip;
+}
+@media(max-width:620px) { .live-presentation {height:clamp(218px,65vw,316px)} }
+@media(prefers-reduced-motion:reduce) { .live-presentation {display:none} }
+[data-reduce=true] .live-presentation {display:none}
+
+/* The server's extended deadline is shared by all late joiners. */
+.cast[data-extended=true].break :is(.cast-change,.cast-first,.cast-chase) {
+  animation-duration:7s;
+}
+.cast[data-extended=true] :is(.cast-chase .cast-stat,.cast-chase .cast-copy span,.cast-result:not(.neutral) .cast-copy span,.cast-result:not(.neutral) .cast-totals) {
+  animation-name:extended-detail;
+}
+.cast[data-extended=true].victory .cast-face { animation-name:extended-result }
+.cast[data-extended=true].break .cast-face { animation-name:extended-innings }
+.cast[data-extended=true] :is(.cast-complete,.cast-cup,.cast-result:not(.neutral),.cast-sparks) {
+  animation-duration:9s;
+}
+@keyframes extended-detail {
+  0%,54% {opacity:0}
+  59%,100% {opacity:1}
+}
+@keyframes extended-result {
+  0%,1% {opacity:0}
+  5%,91% {opacity:1}
+  100% {opacity:0}
+}
+@keyframes extended-innings {
+  0%,1% {opacity:0;transform:perspective(90cqw) rotateX(70deg)}
+  5%,91% {opacity:1;transform:none}
+  99% {opacity:1}
+  100% {opacity:0;transform:perspective(90cqw) rotateX(-90deg)}
+}

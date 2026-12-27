@@ -1,0 +1,56 @@
+.recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-block: 12px;
+  padding-block: 8px;
+  font-size: 0.875rem;
+}
+.recovery p {
+  flex: 1 1 270px;
+}
+.recovery button {
+  min-height: 40px;
+  min-width: 40px;
+}
+.recovery li {
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+}
+.loading-match {
+  margin-block: 32px;
+  color: var(--muted);
+}
+.loading-match div {
+  height: 128px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.thread .avatar {
+  flex-shrink: 0;
+}
+.conversation .field small {
+  white-space: nowrap;
+}
+.conversation .field:focus-within {
+  scroll-margin-bottom: 24px;
+}
+.ask .voice button {
+  min-height: 40px;
+}
+.ask .suggestions {
+  flex-wrap: wrap;
+}
+.ask .stack p {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 520px) {
+  .conversation {
+    height: auto;
+  }
+  .conversation .thread {
+    max-height: 50dvh;
+  }
+}

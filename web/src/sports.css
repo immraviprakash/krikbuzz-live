@@ -1,0 +1,73 @@
+.pick-state {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, var(--paper));
+  border-radius: 16px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.batting-target, .lock-note, .pick-progress, .team-totals > div, .ranking-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.predict .batting-target { font-size: 14px; margin-block: 9px; font-weight: 560 }
+.batting-target .emblem { width: 21px }
+.pick-progress > div { flex: 1; display: flex; gap: 3px }
+.pick-progress i { flex: 1; height: 5px; background: var(--line); border-radius: 3px }
+.pick-progress i.remaining { background: var(--team) }
+.predict .pick-progress small { font-weight: 570; color: var(--team) }
+.predict .lock-note { font-size: 12px; margin: 8px 0; line-height: 1.4 }
+.lock-note svg { flex: none }
+.predict .choices button { font-weight: 650; font-size: 16px }
+.predict .choices button[aria-pressed=true]:disabled { opacity: 1 }
+.predict .primary { padding-inline: 8px }
+.predict .accepted { font-weight: 560; color: var(--green); background: color-mix(in srgb,var(--green) 8%,var(--paper)); border-radius: 8px; padding: 8px }
+.predict [role=alert] { font-size: 13px; padding-top: 5px }
+.panel .stats svg {
+  width: 19px;
+  height: 19px;
+  margin: 0 auto 4px;
+  color: var(--accent);
+}
+.panel .stats b { font-weight: 680 }
+.panel .accuracy svg { display: inline; vertical-align: -2px; color: var(--accent) }
+.panel meter { display: block; width: 100%; height: 12px; margin-block: 4px }
+.panel meter::-webkit-meter-bar { background: var(--line); border: 0 }
+.panel meter::-webkit-meter-optimum-value { background: var(--green); border-radius: 5px }
+.team-totals { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px }
+.team-totals > div { margin-top: 7px; flex-wrap: wrap; font-size: 13px }
+.team-totals b { margin-left: auto; color: var(--accent) }
+.team-totals .emblem, .pick-history .emblem { width: 18px; display: inline; vertical-align: middle; margin-right: 4px }
+.pick-history td:first-child { font-weight: 580 }
+.pick-result { font-size: 13px; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 4px 7px; font-weight: 600 }
+.pick-result[data-points="10"] { color: var(--green); background: color-mix(in srgb,var(--green) 10%,var(--paper)) }
+.pick-result[data-points="3"] { color: var(--accent); background: var(--tint) }
+.pick-result[data-points="0"] { color: var(--out); background: color-mix(in srgb,var(--out) 9%,var(--paper)) }
+.profile-head .profile-gear {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.profile-head .profile-gear:hover { background: var(--tint); color: var(--accent) }
+.ranking-title svg { color: var(--six) }
+.overall-title { margin-bottom: 12px }
+.ranks b[data-rank] { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: 700 }
+.ranks tbody tr td:first-child b[data-rank='1'] { background: #ffde87; color: #633800 }
+.ranks tbody tr td:first-child b[data-rank='2'] { background: #dfe6ed; color: #303f50 }
+.ranks tbody tr td:first-child b[data-rank='3'] { background: #edc2a0; color: #623410 }
+.ranks .hot { box-shadow: inset 3px 0 var(--accent) }
+.ranks .hot th { color: var(--accent); font-weight: 750 }
+.ranks tbody th { font-size: 17px }
+.ranks tbody td { padding-block: 10px }
+.ranks meter { min-width: 54px }
+@media(max-width:560px) {
+  .panel .pick-history :is(th,td) { font-size: 12px; padding-inline: 3px }
+  .pick-history .pick-result { font-size: 11px; padding: 3px }
+  .pick-history .emblem { display: none }
+}

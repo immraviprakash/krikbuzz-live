@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <radialGradient id="leather" cx="32%" cy="24%" r="79%">
+      <stop stop-color="#ff8976"/>
+      <stop offset=".31" stop-color="#fa3540"/>
+      <stop offset=".67" stop-color="#c50925"/>
+      <stop offset=".93" stop-color="#79051b"/>
+      <stop offset="1" stop-color="#a7282a"/>
+    </radialGradient>
+  </defs>
+  <circle cx="12" cy="12" r="10.7" fill="url(#leather)" stroke="#fff6de" stroke-width=".9"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M5.1 4.3Q8.8 15 19.7 18.9" stroke="#79031d" stroke-width="2"/>
+    <path d="M5.1 4.3Q8.8 15 19.7 18.9" stroke="#fffdf1" stroke-width=".95"/>
+    <path d="M6.8 3.4Q10.6 13.3 20.6 17.2M3.8 6Q7.2 16.3 18 20.2" stroke="white" stroke-width="1.15" stroke-dasharray="1 1.55"/>
+  </g>
+</svg>

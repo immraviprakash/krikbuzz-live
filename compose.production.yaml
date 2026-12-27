@@ -1,0 +1,148 @@
+name: krikbuzz-live
+
+x-service: &service
+  logging:
+    driver: local
+    options:
+      max-size: "8m"
+      max-file: "3"
+  restart: unless-stopped
+  stop_grace_period: 30s
+  security_opt: ["no-new-privileges:true"]
+
+x-backend: &backend
+  <<: *service
+  image: krikbuzz:${APP_TAG:?Set a unique local release tag}
+  pull_policy: never
+  read_only: true
+  tmpfs: ["/tmp:size=16m,noexec,nosuid,nodev"]
+  cap_drop: [ALL]
+  init: true
+
+x-database: &database
+  DATABASE_URL: postgresql+asyncpg://krik:${KRIK_DB_PASSWORD:?Set a random hex password}@db:5432/${KRIK_DATABASE:-krik}
+
+services:
+  db:
+    <<: *service
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: krik
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD:?Set a separate random password}
+      KRIK_DB_PASSWORD: ${KRIK_DB_PASSWORD:?Set a random hex password}
+    command: ["postgres", "-c", "max_connections=64", "-c", "shared_buffers=192MB"]
+    networks: [data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-krik.sql:ro
+    mem_limit: 1152m
+    shm_size: 128m
+    healthcheck:
+      # TCP only becomes available after init scripts finish.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "krik", "-d", "krik"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    <<: *service
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--save", "", "--appendonly", "no",
+              "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru", "--maxclients", "64"]
+    networks: [data]
+    tmpfs: ["/data:size=8m,noexec,nosuid,nodev"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    environment: *database
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["alembic", "upgrade", "head"]
+    healthcheck: {disable: true}
+    mem_limit: 256m
+
+  app:
+    <<: *backend
+    build: .
+    scale: 1
+    env_file:
+      - ${KRIK_AI_FILE:?Provide a separate production AI settings file}
+      - ${KRIK_MAIL_FILE:-./deploy/mail.env.example}
+    environment:
+      <<: *database
+      APP_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Set a persistent random signing secret}
+      ORIGINS: https://${PUBLIC_HOST:?Set the public hostname}
+      SECURE_COOKIE: "1"
+      FORWARDED_ALLOW_IPS: "${PROXY_NETWORK:-10.233.247}.2"
+      REDIS_URL: redis://redis:6379
+      AI_LIVE_VALIDATION_ENABLED: "0"
+      AI_BACKGROUND_VIEWERS_ONLY: "1"
+      PUSH_ENABLED: "0"
+      DELIVERY_INTERVAL_SECONDS: "2.5"
+    networks: [edge, data]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+    mem_limit: 768m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, urllib.request
+          host = os.environ["ORIGINS"].split("//")[1]
+          req = urllib.request.Request("http://127.0.0.1:8000/api/health", headers={"Host": host})
+          urllib.request.urlopen(req, timeout=3).close()
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+
+  caddy:
+    <<: *service
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set the public hostname}
+    depends_on:
+      app: {condition: service_healthy}
+    networks:
+      edge:
+        ipv4_address: ${PROXY_NETWORK:-10.233.247}.2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - caddyconfig:/config
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+networks:
+  data:
+    internal: true
+  edge:
+    ipam:
+      config:
+        - subnet: ${PROXY_NETWORK:-10.233.247}.0/29
+          ip_range: ${PROXY_NETWORK:-10.233.247}.4/30
+
+volumes:
+  pgdata:
+  tls:
+  caddyconfig:

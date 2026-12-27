@@ -1,0 +1,352 @@
+/* Keep the question field stationary as replies arrive. */
+.ask-head, .snapshot, .conversation h1, .events h3, .conversation > small[role=status] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ask-head {
+  min-height: 40px;
+  gap: 2px;
+  margin: -6px 0 8px;
+}
+.ask .ask-head h2 {
+  margin: 0 auto 0 0;
+}
+.ask-head button, .ask .field > button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.ask-head button:hover, .ask-head button[aria-expanded=true] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.ask-head button:last-child:hover {
+  color: var(--out);
+}
+.ask .field, .conversation form.field {
+  background: var(--paper);
+  border-radius: 13px;
+  border-color: color-mix(in srgb, var(--control) 66%, var(--line));
+}
+.ask form.field {
+  padding: 3px 5px 3px 12px;
+  gap: 2px;
+}
+.ask form.field > button:last-child:enabled {
+  background: var(--action);
+  color: var(--on-action);
+}
+.ask form.field > button:last-child:enabled:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ask .suggestions {
+  gap: 6px;
+}
+.ask .suggestions button.link {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  font-weight: 520;
+  text-align: left;
+}
+.ask .suggestions button.link:hover:enabled {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--tint);
+}
+.ask > p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.ask > p[role=status] {
+  color: var(--muted);
+}
+.ask-history {
+  margin-top: 14px;
+  max-height: clamp(155px, 32dvh, 285px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control) transparent;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ask-history[data-expanded=true] {
+  max-height: 65dvh;
+}
+.ask-history article + article {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.asked {
+  margin: 0 0 8px auto;
+  width: fit-content;
+  max-width: 92%;
+  padding: 7px 12px;
+  background: var(--tint);
+  font-weight: 550;
+  border-radius: 12px 12px 3px 12px;
+}
+.ask-history .reply {
+  background: var(--soft);
+  padding: 10px 12px;
+  border-radius: 3px 12px 12px;
+}
+.ask-history .snapshot {
+  color: var(--accent);
+  font-weight: 680;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.reply small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Account identity */
+header .avatar, .profile-head .avatar, .menu .avatar {
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px color-mix(in srgb, var(--orange) 55%, transparent);
+}
+.role-badge {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3px 9px;
+  background: var(--tint);
+  border-radius: 16px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+header .menu.panel {
+  padding: 14px 10px 10px;
+  top: 52px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #08142624;
+}
+.menu > div:first-child {
+  padding-inline: 10px;
+}
+header .menu a {
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-weight: 550;
+}
+header .menu a:hover, header .menu a[aria-current=page] {
+  background: var(--soft);
+}
+.settings .choices button, .settings .logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.settings .logout {
+  color: var(--out);
+  border-color: color-mix(in srgb, var(--out) 45%, var(--line));
+  flex-shrink: 0;
+}
+.settings .logout:enabled:hover {
+  background: color-mix(in srgb, var(--out) 8%, var(--paper));
+  color: var(--out);
+  border-color: var(--out);
+}
+.settings .row > div {
+  overflow-wrap: anywhere;
+}
+.conversation > [role=alert] {
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--out) 7%, var(--paper));
+  color: var(--out);
+}
+.ask .field:focus-within, .conversation form.field:focus-within {
+  border-color: var(--focus);
+}
+
+/* Fan chat */
+.conversation h1 svg, .chat .events h3 svg, .chat .chat-intro svg {
+  color: var(--accent);
+}
+.chat .chat-intro svg {
+  width: 60px;
+  height: 60px;
+  padding: 14px;
+  background: var(--tint);
+  border-radius: 20px;
+}
+.chat .thread {
+  border-block: 1px solid var(--line);
+  padding-block: 6px;
+  scrollbar-width: thin;
+}
+.thread .chat-message {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  margin: 14px 0 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.chat-message .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+.chat-message > div {
+  max-width: 82%;
+}
+.chat-message .sender {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.chat-message time {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chat-message p {
+  width: fit-content;
+  padding: 8px 12px;
+  background: var(--soft);
+  border-radius: 3px 13px 13px;
+}
+.chat-message[data-own=true] {
+  flex-direction: row-reverse;
+}
+.chat-message[data-own=true] .sender {
+  justify-content: end;
+}
+.chat-message[data-own=true] p, .chat-message[data-own=true] .avatar {
+  margin-left: auto;
+  background: var(--tint);
+}
+.chat-message[data-own=true] .avatar {
+  margin-left: 0;
+  color: var(--accent);
+}
+.chat-message[data-own=true] p {
+  border-radius: 13px 3px 13px 13px;
+}
+.thread .chat-message[data-grouped=true] {
+  margin-top: 3px;
+  padding-left: 44px;
+}
+.thread .chat-message[data-grouped=true][data-own=true] {
+  padding: 0 44px 0 0;
+}
+.conversation > small svg {
+  flex: none;
+}
+.chat .events {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.chat .events h3 + p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chat .events p + p {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .field input:not([type=checkbox]) {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .settings .choices button {
+    flex-direction: column;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce=true]) header .menu,
+  :root:not([data-reduce=true]) .ask-history article:first-child {
+    animation: social-enter 150ms ease-out;
+  }
+}
+@keyframes social-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.conversation .chat-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.chat-status::before { content: ''; width: 7px; height: 7px; background: currentColor; border-radius: 50% }
+.chat-status[data-live=true]::before { background: var(--accent) }
+
+.menu-identity { min-width: 0; overflow-wrap: anywhere }
+.menu-identity p { margin-top: 2px }
+header .menu .avatar { flex-shrink: 0 }
+.menu .menu-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 10px;
+  color: var(--out);
+  border-radius: 10px;
+  font-weight: 550;
+}
+.menu-logout:hover { background: color-mix(in srgb,var(--out) 8%,transparent) }
+dialog.logout-confirm { border-radius: 18px; border: 1px solid var(--line) }
+.logout-confirm::backdrop { background: #03132570; backdrop-filter: blur(3px) }
+.logout-confirm #logout-description { color: var(--muted); margin: 8px 0 20px; line-height: 1.5 }
+.logout-confirm [role=alert] { margin-bottom: 16px; color: var(--out); font-size: 14px }
+.logout-actions { display: flex; justify-content: flex-end; gap: 10px }
+.logout-actions button { background: var(--soft); padding: 0 18px; min-height: 44px; border-radius: 10px; font-weight: 600 }
+.logout-actions button:last-child { background: #b52640; color: white }
+.logout-actions button:hover { filter: brightness(.93) }
+.logout-actions [aria-disabled=true] { cursor: wait; opacity: .8 }
+.logout-toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 78px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+@keyframes logout-enter { from { opacity: 0; transform: translateY(4px) } }
+@keyframes logout-leave { to { opacity: 0; transform: translateY(4px) } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce=true]) .logout-confirm[open] { animation: logout-enter .16s ease-out }
+  :root:not([data-reduce=true]) .logout-confirm[open][data-closing=true] { animation: logout-leave .15s ease-in forwards }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content,viewport-fit=cover" />
+    <style>
+      html { background-color: var(--bg, #f7f8fa); }
+      html[data-dark='true'] { background-color: var(--bg, #101214); }
+    </style>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/BarlowCondensed-BoldItalic.ttf" as="font" type="font/ttf" crossorigin />
+    <title>Krikbuzz Live</title>
+    <link rel="icon" href="/mark.svg" />
+    <script src="/appearance.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
