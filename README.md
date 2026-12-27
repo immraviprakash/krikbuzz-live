@@ -2,15 +2,42 @@
 
 A mobile-first T20 match centre built with React, TypeScript, FastAPI and PostgreSQL. Follow Mumbai Waves and Bengaluru Bulls ball by ball, predict the next over and ask questions about the match. A shared simulation keeps running while fans reconnect or commentary arrives.
 
-[Run locally](#run-locally) · [Architecture](#how-a-delivery-reaches-the-screen) · [AI and grounding](#what-ai-actually-does) · [Verification](#verification) · [Cloud deployment](docs/operations.md)
+[Evaluator access](#evaluator-access-and-test-login-instructions) · [Run locally](#run-locally) · [Architecture](ARCHITECTURE.md) · [Feature status](#feature-status) · [AI usage log](#ai-usage-log) · [Verification](#verification)
+
+**Stack** · React and TypeScript on mobile and desktop, FastAPI on Uvicorn, PostgreSQL for durable match state, WebSockets for live delivery and Redis Pub/Sub for cross-process notifications. Caddy serves HTTPS in the [cloud deployment](docs/operations.md).
 
 ![Mumbai Waves hit a four during the powerplay](docs/four.png)
 
-## Explore the match
+## Evaluator access and test login instructions
+
+**Guest access.** No shared test account or default administrator is provided. Use the separately supplied competition link or [start locally](#run-locally).
 
 Open **Match** in two tabs. Follow the current over and inspect a delivery, including any extras or dismissal. Compare **Scorecard** with the live total. Ask “Who is the top scorer?” and check the answer against the batting card. Reconnect one tab after a few balls and watch it catch up.
 
 **Predictions**, **Rankings** and **Fan Chat** share the match clock. Sign in to submit picks, post or view your career. A new match starts a fresh conversation and standings. An innings change keeps both. The public score remains available without an account.
+
+**Website login.** On a mail-enabled installation, choose **Log in → Sign up**. Enter a name, an available username (3–20 letters, digits or underscores), an email you control and a matching password in both fields. Enter the six-digit email code within five minutes. After verification, sign in with the username or email and password. Pick one range before the next over starts, watch **Rankings** after settlement, and check **Profile** for career totals and history. Try “Great shot!” in **Fan Chat**. Only an administrator can request a simulator tick.
+
+**Local test without email.** With the local server running, paste this into PowerShell. It creates a unique fictional fan, checks login and keeps the token in memory. The script only targets loopback. Use the same email and password in the local website's **Log in** form to try the UI.
+
+```powershell
+$api = 'http://127.0.0.1:8000/api'
+$email = 'fan-' + [guid]::NewGuid().ToString('N') + '@example.test'
+$login = @{ email = $email; password = 'LocalFan-Example-42!' }
+$signup = $login.Clone()
+$signup.name = 'Sample Fan'
+$json = @{ Method = 'Post'; ContentType = 'application/json' }
+$created = Invoke-RestMethod @json -Uri "$api/auth/signup" -Body ($signup | ConvertTo-Json)
+$session = Invoke-RestMethod @json -Uri "$api/auth/login" -Body ($login | ConvertTo-Json)
+$headers = @{ Authorization = "Bearer $($session.token)" }
+$email
+$created.user | Select-Object username, role, provisional, email_verified
+$matchApi = "$api/matches/demo"
+Invoke-RestMethod -Uri "$matchApi/career" -Headers $headers
+Invoke-RestMethod -Uri "$matchApi/history" -Headers $headers
+```
+
+The three-field signup returns a provisional fan immediately. Its generated identity keeps the email available for verified signup. It can predict and chat but cannot use email recovery or claim a permanent username. Verified registration creates a separate account and retires the provisional sessions. Prior activity stays with the original ID.
 
 <details>
 <summary>Mobile scorecard and match result</summary>
@@ -55,7 +82,7 @@ Set-Location server
 & $py -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --ws-max-size 8192
 ```
 
-With an existing database, set `DATABASE_URL` to its asyncpg URL and skip the database container. For hot reload run `npm.cmd --prefix web run dev` in a second terminal from the root. Vite on port 5173 proxies the API and socket. The service worker runs in the compiled build.
+With an existing database, set `DATABASE_URL` to its asyncpg URL and skip the database container. For hot reload run `npm.cmd --prefix web run dev` in a second terminal from the root. Vite on port 5173 proxies the API and socket. The service worker runs in the compiled build. Stop each native process with Ctrl+C. From the root, use `docker compose stop db` if you started the database above.
 
 ### Configuration
 
@@ -66,9 +93,29 @@ See [local defaults](.env.example). Restart local processes or recreate app cont
 | Required | `POSTGRES_PASSWORD` for local Compose, `DATABASE_URL` for native use and a stable random `JWT_SECRET`. The setup helper provides all three. |
 | Network | `APP_ENV`, `ORIGINS` and `SECURE_COOKIE` control host checks, accepted browser origins and secure cookies. Production requires HTTPS. `REDIS_URL` is optional locally. |
 | Clock | `DELIVERY_INTERVAL_SECONDS=2.5` and `BROADCAST_TIMING=competition` keep the simulation running through presentations. See [match timing](#match-timing). |
-| Mail | Choose one `MAIL_TRANSPORT` and configure the matching [SMTP settings](deploy/mail.env.example). Use separate test credentials. |
-| AI | The [AI template](deploy/ai.env.example) documents routes, request and token budgets, concurrency and provider caps. Keep `AI_ENABLED=0` for offline development. |
+| Mail | Leave `MAIL_TRANSPORT=disabled` for local API tests. For website verification, choose `gmail` or `ses` and configure the matching [SMTP settings](deploy/mail.env.example). Gmail uses port 587, STARTTLS and an app password with the sender matching the login. |
+| AI | Keep `AI_ENABLED=0` for offline development. For remote inference, configure server-side credentials, an approved feature route, nonzero pool and provider budgets, and the enable and free-tier confirmation flags in the [AI template](deploy/ai.env.example). Confirm account limits first. |
 | Browser | Voice recognition depends on the browser and may use its external service. Wicket push requires consent, `PUSH_ENABLED` and VAPID configuration. Production push is off. |
+
+## Feature status
+
+Evidence comes from separate checks. See [measurements](#verification) and the [API contract](ARCHITECTURE.md#api-contract).
+
+| ID | Feature | Status | Evidence and limits |
+| --- | --- | --- | --- |
+| M1 | Authentication and roles | Implemented and verified | Local contract checks cover immediate signup, login, Bearer access and 401/403 enforcement. Website verification and recovery require mail. |
+| M2 | Persistent feed and scoring | Implemented and verified | Local replay and scoring checks include extras, wickets and rollover. The simulator covers a T20 subset. |
+| M3 | WebSockets and replay | Implemented with limitations | Public 50-viewer test and two reconnects passed before Granite. Five viewers checked with Granite. Network delays vary. |
+| M4 | Predictions and rankings | Implemented and verified | Isolated run recorded 56 settled, two void and two pending picks. Late and duplicate requests return 409. |
+| M5 | Match chat | Implemented with limitations | Local checks cover cycle changes, 422 and 429. Clef reviewed real requests. Ambiguous text can return 503. |
+| M6a | AI commentary | Implemented with limitations | 81/86 fresh production lines. Five timeouts retained the factual line. |
+| M6b | Ask the Match | Implemented with limitations | Public factual answers, a Gemini probe and local refusal cases verified. Supported intents are bounded and phrasing is optional. |
+| M7 | Mobile UI and accessibility | Implemented with limitations | Mobile Chrome emulation, keyboard and recovery checks. Full assistive technology and physical device coverage pending. |
+| G1 | Redis distribution | Locally verified | Two application processes shared events and handled simulator handover. Production runs one. |
+| G2 | Three innings highlights | Implemented with limitations | 17 audited Gemini selections matched frozen candidates. Model selection depends on budget. |
+| Bonus 1 | Wicket push | Configuration dependent | Subscription and alert worker implemented. Production push is off. Live device delivery unverified. |
+| Bonus 2 | Offline PWA scorecard | Implemented and verified | Public offline reload and reconnect tested after an online visit. Offline scores are stale by design. |
+| Bonus 3 | Voice questions | Locally verified with mock speech | Recognition passed a transcript into Ask. Real microphone support depends on the browser. |
 
 ## How a delivery reaches the screen
 
@@ -121,16 +168,34 @@ Supplying a username requests [verified registration](server/app/verification.py
 
 `POST /chat` accepts `text` and optional `cycle` and `requestId`. Five attempts per user per ten seconds are allowed. The sixth returns 429. Blocked content returns 422. Unavailable review returns 503. `GET /chat` returns up to 40 messages for the active cycle, with a backwards cursor.
 
-## What AI actually does
+## AI usage log
+
+### Development assistance
+
+| Contributor | Work |
+| --- | --- |
+| ChatGPT | Architecture discussions, research, planning, design exploration and troubleshooting. |
+| OpenAI Codex | Substantial implementation assistance across the frontend and backend, database migrations, debugging, automated testing, documentation and deployment support. |
+| Human owner | Product direction, requirements, visual review, manual acceptance tests, issue identification, performance evaluation and deployment decisions. |
+
+### Decisions and corrections
+
+- **Commentary.** An early Granite response failed grounding. The revised prompt asks for a short reaction to one event, and the server rejects unsupported words or outcomes. Qwen offered local control, but the constrained production CPU could rarely finish within the delivery window. The [measurements](#verification) led to the switch to Granite.
+- **Chat.** Common greetings could require an unavailable remote review. Local checks now recognize a limited set of safe phrases after checking the entire message for abuse. The shared `demo` route also needed a cycle key to keep old conversations out of new matches.
+- **Accounts.** Email verification protects permanent handles. Immediate API participation uses provisional identities so registration cannot reserve another person's email. The deployment uses Gmail SMTP because SES production access was unavailable.
+
+### Runtime AI
 
 The scoring engine owns the facts. [Workers](server/app/ai.py) share one stored job per event and task across viewers. A bounded provider call cannot edit runs, dismissals, predictions or rankings. Check the delivery field `commentStatus` and the Ask response fields `mode` and `assistance` for provenance.
 
 | Feature | Provider evidence and limits |
 | --- | --- |
 | Commentary | Cloudflare Granite generates a short, constrained reaction. The engine supplies names, scoring, decisions and milestones. The score and a factual line are available immediately. A validated reaction can update that delivery later. |
-| Ask the Match | The server computes facts from one snapshot and declines unsupported queries. Gemini Flash Lite passed a controlled probe. Groq GPT-OSS-20B previously served a verified request. Gemini is the current route. Optional phrases must match computed metrics. |
+| Ask the Match | Gemini Flash Lite provides optional wording from a focus and computed metrics. The server declines unsupported queries and checks figures and units. Groq GPT-OSS-20B was evaluated as an alternative for capacity and served a verified request historically. It is not assumed available. |
 | Innings summaries | Gemini Flash Lite selects from verified highlights. Seventeen accepted selections matched their frozen candidates and batting, bowling and highest-over highlights in an earlier production sample. Quota or timeout can leave deterministic text. Full-match summaries are local. |
-| Chat | Local rules accept recognized cricket phrases and reject obvious abuse. Cloudflare Clef handled real reviews. Ambiguous content stays unpublished if review fails. |
+| Chat | Cloudflare Clef supports a narrow safety question about normalized message text. Local rules accept recognized cricket phrases and reject obvious abuse. Ambiguous content stays unpublished if review fails. |
+
+Granite's small requests fit the measured free allocation better than the CPU pilot fit its deadline. Gemini can select a prepared highlight order or phrase a metric without calculating scores. For [provider inputs, validation and failure paths](ARCHITECTURE.md#ai-processing), see the architecture guide.
 
 [Quota controls](server/app/ai_quota.py) reserve capacity before dispatch and account for failures, timeouts and rolling limits. The reserve is at least 20%. No automatic provider switching is required. Never use a fresh ledger to evade a limit. Keep provider and mail secrets outside source, browser configuration and build archives.
 
@@ -138,7 +203,7 @@ The scoring engine owns the facts. [Workers](server/app/ai.py) share one stored 
 
 The [Granite adapter](server/app/domain/granite.py) sends the delivery class and an event-specific vocabulary. It checks the entire response before binding facts. Two asynchronous workers can overlap slow responses. Only a new head sequence with zero attempts can be claimed. A late result updates its original sequence by lease. Scores never wait for the provider. There is no retry, cache or historical generation on this route.
 
-For a confirmed free account with both commentary and moderation on Cloudflare, direct generation requires all-ball mode and explicit opt-in. `GRANITE_AFTER_SEQ=0` disables this path. A positive sequence permits only the following 50 deliveries. `-1` permits ongoing generation. The live hourly commentary pool allows 1,500 calls and 150,000 tokens separately from the summary pool. Daily shared limits after reserve are 36,800 calls, 3.2 million tokens and 8,000 Neurons (7,200 commentary, 800 moderation). The ledger charges unknown usage at the full reservation. Other users of the same Cloudflare account can consume capacity outside this ledger.
+For a confirmed free account with both commentary and moderation on Cloudflare, direct generation requires `AI_COMMENTARY_MODE=all` and explicit opt-in. `GRANITE_AFTER_SEQ=0` disables this path. A positive sequence permits only the following 50 deliveries. `-1` permits ongoing generation. The live hourly commentary pool allows 1,500 calls and 150,000 tokens separately from the summary pool. Daily shared limits after reserve are 36,800 calls, 3.2 million tokens and 8,000 Neurons (7,200 commentary, 800 moderation). The ledger charges unknown usage at the full reservation. Other users of the same Cloudflare account can consume capacity outside this ledger.
 
 **Production observation.** Across 86 attempted deliveries, 81 received fresh AI commentary (94.2%) and five retained factual fallbacks after provider timeouts. There were zero grounding rejections and zero duplicate attempts. In the initial 50-delivery window, accepted lines reached storage in a median of 944 ms and a P95 of 2.09 s. Latency is measured separately from score delivery.
 
@@ -191,7 +256,8 @@ The audit replays recorded outcomes against the score projection. Use it away fr
 | --- | --- |
 | Isolated Docker deployment, 2.5 s cadence | 50 protocol clients for 902.86 s. All 18,050 deliveries agreed across clients. No missing, duplicate or reordered events across innings and rollover. External providers disabled. |
 | Receive intervals | Normal readers peaked at 2.740 s. The deliberately paused reader accounted for all 13 intervals above 3 s out of 18,000. Normal timestamp-to-receipt p95 was 19.45 ms on loopback. |
-| Public WSS before Granite | 50 viewers on one remote host received all 2,700 expected score messages, in order and without duplicates or drops. Estimated delay p50/p95/p99/max was 37/103/140/371 ms, with about 22 ms timing uncertainty. Both reconnects replayed two missed deliveries before live events. |
+| Original public WSS before Granite | 50 viewers on one remote host received all 2,700 expected score messages, in order and without duplicates or drops. Estimated delay p50/p95/p99/max was 37/103/140/371 ms, with about 22 ms timing uncertainty. Both reconnects replayed two missed deliveries before live events. |
+| Qwen production CPU pilot | In a 30-delivery slice with 50 viewers, all 1,500 score messages arrived. Only one delivery produced an AI line for all 50 viewers. The other 29 retained fallbacks. Local CPU results above did not transfer to the host. |
 | Public WSS with Granite | Five viewers received all 60 expected score messages across 12 deliveries, in order and without duplicates or drops. Maximum estimated delay was 97 ms with an 83 ms clock sensitivity margin. Commentary could arrive out of order and was matched by sequence. This was a smaller regression check. |
 | Earlier public network | Two Chrome samples of 48 and 28 events showed 13 of 74 intervals above 3 s. Maximum 4.668 s. No sequence loss. A paired 20-event proxy sample peaked at 14.12 ms from database timestamp to proxy client. Remote subsecond arrival is not guaranteed. |
 | Failure isolation | Two local application processes shared events and an isolated PostgreSQL schema through Redis. A reader continued after the simulation owner exited. Three events arrived while local Redis was stopped in a separate check. Reconnect replayed 144 events across a result. Mobile checks used browser emulation. |
